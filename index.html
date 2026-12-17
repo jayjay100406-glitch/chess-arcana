@@ -546,6 +546,20 @@ body #toast{font-weight:600;padding:12px 18px;box-shadow:0 14px 34px -12px rgba(
 .tile-hill{inset:6%;border-radius:10px;border:2px solid rgba(217,161,59,.55);background:rgba(217,161,59,.08)}
 .tile-hill::after{content:"⛰";font-size:.8em;opacity:.55}
 @media (prefers-reduced-motion:reduce){ .tile-portal{animation:none} }
+.tile-swamp{inset:6%;border-radius:40%;background:radial-gradient(circle at 40% 40%,rgba(98,124,60,.7),rgba(64,84,38,.45) 60%,rgba(64,84,38,.12));box-shadow:inset 0 0 6px rgba(30,40,15,.5)}
+.tile-swamp::after{content:"〰";color:rgba(220,240,180,.85)}
+.tile-spring{inset:18%;border-radius:8px;background:repeating-linear-gradient(0deg,rgba(242,170,60,.85) 0 3px,rgba(242,170,60,.15) 3px 7px);box-shadow:0 0 8px rgba(242,170,60,.6)}
+.tile-spring::after{content:"⇡";color:#5A3A08}
+.tile-gate{inset:8%;background:conic-gradient(from 0deg,rgba(80,200,170,.8),rgba(60,120,230,.8),rgba(150,90,230,.8),rgba(80,200,170,.8));-webkit-mask:radial-gradient(circle,transparent 42%,#000 46%);mask:radial-gradient(circle,transparent 42%,#000 46%);animation:portal-spin 4s linear infinite}
+.tile-bomb{inset:20%;background:radial-gradient(circle at 35% 35%,#555,#111 70%);box-shadow:0 0 0 2px rgba(230,80,60,.8),0 0 12px rgba(230,80,60,.7);animation:bomb-tick 1s ease-in-out infinite}
+.tile-bomb::after{content:"!";color:#FF6B4A;font-size:.9em}
+@keyframes bomb-tick{50%{box-shadow:0 0 0 2px rgba(230,80,60,.4),0 0 4px rgba(230,80,60,.3)}}
+.tile-snare{inset:22%;border-radius:4px;background:transparent;border:2px dotted rgba(200,90,90,.75);opacity:.8}
+.tile-snare::after{content:"✲";color:rgba(200,90,90,.9);font-size:.8em}
+.tile-sanctum{inset:4%;border-radius:10px;border:2px solid rgba(255,214,120,.75);background:radial-gradient(circle,rgba(255,226,150,.28),rgba(255,214,120,.06) 70%);box-shadow:0 0 10px rgba(255,214,120,.45)}
+.tile-sanctum::after{content:"⛩";font-size:.7em;opacity:.55}
+@media (prefers-reduced-motion:reduce){ .tile-gate,.tile-bomb{animation:none} }
+
 /* 접속 중 */
 .online-panel{margin:0 0 20px;padding:16px 20px}
 .online-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -1053,9 +1067,16 @@ details.rejected .g-list{margin-top:8px}
    - 버그 수정: 맨 뒤 +1          (1-1-1 → 1-1-2)
    - 소규모 업데이트: 가운데 +1, 맨 뒤는 1로   (1-1-2 → 1-2-1)
    - 대규모 업데이트: 맨 앞 +1, 나머지는 1로   (1-2-1 → 2-1-1) */
-window.APP_VERSION = '3-1-1';
+window.APP_VERSION = '3-2-1';
 /* ── 패치 노트: 새 버전은 맨 위에 추가 (kind: new 새 기능, fix 버그 수정, change 변경) ── */
 window.PATCH_NOTES = [
+  { v: '3-2-1', date: '2026.12.17', label: '업데이트 · 시즌 2 증강 확장', items: [
+    ['new', '1:1 증강이 114개가 되었어요: 실버 33, 골드 33, 프리즘 33, 신화 15. 새 증강 57개를 더했어요.'],
+    ['new', '새 판 장치: 늪, 도약대, 차원문, 시한폭탄, 가시덫, 성역.'],
+    ['new', '새 기물 드래곤: 8방향으로 최대 3칸 미끄러지고 나이트처럼 뛰어요.'],
+    ['new', '암시장(잡은 기물을 주머니에 넣었다가 내려놓기), 공간 왜곡(판 좌우가 이어짐), 도탄 룩, 체커 폰, 되감기, 세뇌, 따라쟁이, 혁명, 특이점 등.'],
+    ['fix', '업데이트 전에 시작한 대국은 그때 증강 그대로 이어지고 기보도 예전 그대로 다시 볼 수 있어요.'],
+  ] },
   { v: '3-1-1', date: '2026.12.14', label: '대규모 업데이트 · 시즌 2 「신화의 시대」', items: [
     ['new', '시즌 2 개막! 1:1 증강 57개와 3~4인 증강 33개를 모두 새로 만들었어요. 새로 시작하는 대국에서는 시즌 2 증강만 나와요.'],
     ['new', '새 등급 「신화」: 프리즘보다 높은 등급으로, 라운드마다 3% 확률로 나타나요. 신의 가호, 시간의 군주, 왕의 강림, 대재앙, 정복자 등 판을 뒤집는 증강이 들어 있어요.'],
@@ -1323,7 +1344,7 @@ function activeAugments(state) {
 /* 규칙 버전: 증강 밸런스를 바꿀 때마다 1씩 올려요. 대국은 만들 때의 버전(rv)을 기억해서
    진행 중이던 대국은 예전 규칙 그대로 이어져요. (rv가 없으면 지금 규칙)
    2: 낙타 기수의 긴 점프는 이동만 가능 */
-const RULES_VERSION = 4;   // 3: 쓸 기물이 없는 증강은 선택지에서 빠짐  4: 시즌 2 증강과 신화 등급
+const RULES_VERSION = 5;   // 3: 쓸 기물이 없는 증강은 선택지에서 빠짐  4: 시즌 2 증강과 신화 등급  5: 시즌 2 확장 증강 (since: 5)
 const CURRENT_SEASON = 2;
 const rulesAtLeast = (state, v) => ((state.vars && state.vars.rv) || RULES_VERSION) >= v;
 const seasonOf = state => (rulesAtLeast(state, 4) ? 2 : 1);   // 규칙 4부터 시즌 2 증강만 나와요
@@ -1381,7 +1402,7 @@ function augmentPool(state, color) {
   const owned = state.augments[color] || [];
   const v3 = rulesAtLeast(state, 3), season = seasonOf(state);
   return Object.keys(AUGMENTS).sort().map(id => AUGMENTS[id])
-    .filter(a => augSeason(a) === season && (a.stackable || !owned.includes(a.id)) && (!a.available || a.available({ state, owner: color })) && (!v3 || hasPieceFor(state, color, a.id)));
+    .filter(a => augSeason(a) === season && (!a.since || rulesAtLeast(state, a.since)) && (a.stackable || !owned.includes(a.id)) && (!a.available || a.available({ state, owner: color })) && (!v3 || hasPieceFor(state, color, a.id)));
 }
 /* 이번 라운드의 등급 (양쪽 공통). 뽑힌 등급에 양쪽 다 choices장이 안 되면 다음 후보 등급으로 넘어가요. */
 function roundTier(state, seed) {
@@ -4774,6 +4795,974 @@ defineS2({
   },
 });
 
+/* =====================================================================
+   시즌 2 확장 (규칙 5): 실버·골드·프리즘 33개씩, 신화 15개
+   since: 5 → 규칙 5 이상으로 시작한 대국에서만 나와요 (그전 시즌 2 대국의 기보는 그대로)
+   새 판 장치: 늪(swamp) 도약대(spring) 차원문(gate) 폭탄(bomb) 가시덫(snare) 성역(sanctum)
+   새 기물: 드래곤(y)
+   ===================================================================== */
+PIECES.y = {
+  name: '드래곤', letter: 'Y', value: 8, leap: KNIGHT,   // 8방향 최대 3칸 + 나이트 점프
+  gen({ state, from, piece, push }) {
+    for (const [dx, dy] of KING8) {
+      let x = X(from), y = Y(from);
+      for (let k = 0; k < 3; k++) {
+        x += dx; y += dy;
+        if (!inB(x, y)) break;
+        const t = S(x, y), q = state.board[t];
+        if (!q) push(t); else { if (q.c !== piece.c) push(t, { capture: t }); break; }
+      }
+    }
+  },
+  svg: '<path class="s" d="M24 80Q22 60 36 50Q30 44 32 34L40 40Q46 28 58 26Q52 34 56 38Q70 34 78 22Q80 40 66 50Q76 56 76 66Q66 60 58 64Q66 70 64 80Z"/><circle class="e" cx="52" cy="35" r="2.4"/><path class="d" d="M40 58Q48 54 56 58"/>' + '<path class="s" d="M24 90V84Q24 78 30 78H70Q76 78 76 84V90Z"/>',
+};
+Object.assign(TILE_NAMES, { swamp: '늪', spring: '도약대', gate: '차원문', bomb: '시한폭탄', snare: '가시덫', sanctum: '성역' });
+const defineS2b = def => defineS2(Object.assign({ since: 5 }, def));
+const shuffledBy = (state, salt, list) => { const r = stateRand(state, salt), a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rowOf = (c, adv) => CENTER_FIRST.map(x => S(x, c === 'w' ? adv : 7 - adv));   // c 편에서 adv번째(0부터) 줄, 가운데부터
+const freeSq = (state, sq) => !state.board[sq] && !tileAt(state, sq);
+/* 방패가 있으면 방패만 깨고, 없으면 없앰 */
+function breakOrKill(state, sq) {
+  const q = state.board[sq];
+  if (!q) return null;
+  if (q.shield) { const r = Object.assign({}, q); delete r.shield; state.board[sq] = r; return 'shield'; }
+  state.board[sq] = null;
+  return 'kill';
+}
+/* 보너스 수: 이 칸의 기물로만 (capOnly면 잡는 수만, 아니면 잡지 않는 수만) */
+function bonusLegal(state, moves, owner, key, capOnly) {
+  if (state.turn !== owner) return moves;
+  const v = (state.vars[key] || {})[owner];
+  if (!v || v.ply !== state.ply) return moves;
+  return moves.filter(m => m.from === v.sq && !m.drop && (capOnly ? captureSq(state, m) != null : captureSq(state, m) == null));
+}
+/* 상대 기물을 얼려도 상대가 둘 수가 있는지 보고, 못 두면 폰부터 풀어 줌. 그래도 못 두면 false */
+function keepMovable(state, opp, saved) {
+  const probe = cloneState(state); probe.turn = opp;
+  if (legalMoves(probe).length) return true;
+  state.board.forEach((q, i) => { if (q && q.c === opp && q.t === 'p' && q.frozen) { const r = Object.assign({}, q); delete r.frozen; state.board[i] = r; } });
+  const probe2 = cloneState(state); probe2.turn = opp;
+  if (legalMoves(probe2).length) return true;
+  state.board = saved;
+  return false;
+}
+function placeTiles(state, owner, kind, list, n, extra) {
+  const out = [];
+  for (const sq of list) { if (out.length >= n) break; if (tileAt(state, sq) || isVoidSq(state, sq)) continue; setTile(state, sq, Object.assign({ kind, owner }, extra)); out.push(sq); }
+  return out;
+}
+
+/* ---------------------------------------------------------------------
+   시즌 2 확장 · 실버 (+15)
+   --------------------------------------------------------------------- */
+defineS2b({
+  id: 's2-swamp', name: '늪지대', tier: 'silver', icon: '🐊',
+  desc: '얻는 순간 상대 쪽 가운데 줄에 늪 3칸이 생겨요. 상대 기물이 늪에 멈추면 발이 빠져 다음 차례에 움직이지 못해요(내 기물은 괜찮아요).',
+  onGain({ state, owner }) {
+    const list = shuffledBy(state, 'swamp' + owner, [...rowOf(owner, 4), ...rowOf(owner, 5)].filter(sq => freeSq(state, sq)));
+    const n = placeTiles(state, owner, 'swamp', list, 3).length;
+    note(state, `🐊 늪 ${n}칸이 생겼어요.`);
+  },
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c === owner || isBounce(move)) return;
+    const t = tileAt(state, move.to);
+    if (!t || t.kind !== 'swamp' || t.owner !== owner) return;
+    const q = state.board[move.to];
+    if (q && q.c !== owner && !royalOf(q)) { freezeAt(state, move.to, 1); note(state, `🐊 ${sqName(move.to)}의 ${josa(pieceName(q.t), '이', '가')} 늪에 빠졌어요!`); }
+  },
+});
+defineS2b({
+  id: 's2-spring', name: '도약대', tier: 'silver', icon: '🦘',
+  desc: '얻는 순간 내 쪽 세 번째 줄에 도약대 2개가 생겨요. 내 기물이 도약대에 멈추면 곧바로 한 수 더 둬요(도약대는 한 번 쓰면 사라져요, 체크를 걸면 제외).',
+  onGain({ state, owner }) {
+    const list = rowOf(owner, 2).filter(sq => freeSq(state, sq));
+    const n = placeTiles(state, owner, 'spring', [list[2], list[3], ...list].filter(sq => sq != null), 2).length;
+    note(state, `🦘 도약대 ${n}개가 설치됐어요.`);
+  },
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c !== owner || isBounce(move)) return;
+    const t = tileAt(state, move.to);
+    if (!t || t.kind !== 'spring' || t.owner !== owner) return;
+    clearTile(state, move.to);
+    if (inCheck(state, other(owner))) return;
+    state.keepTurn = true;
+    note(state, `🦘 도약! ${sideName(owner)}이 한 수 더 둬요.`);
+  },
+});
+defineS2b({
+  id: 's2-archer', name: '궁수 폰', tier: 'silver', icon: '🏹', needs: ['p'],
+  desc: '내 폰이 바로 앞이 비어 있으면 두 칸 앞의 상대 기물(킹 제외)을 화살로 쏴서 잡을 수 있어요. 폰은 제자리에 있어요. 쏘고 나면 내 차례 3번을 기다려요.',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || piece.t !== 'p') return moves;
+    const last = (state.vars.s2arrow || {})[owner];
+    if (last != null && state.ply - last < 6) return moves;
+    const f = forward(owner), y1 = Y(from) + f, y2 = y1 + f;
+    if (y2 < 0 || y2 > 7 || state.board[S(X(from), y1)]) return moves;
+    const to = S(X(from), y2), q = state.board[to];
+    if (!q || q.c === owner || royalOf(q) || q.t === 'x') return moves;
+    moves.push({ from, to, kind: 'arrow', label: '화살', san: `${sqName(from)}↟${sqName(to)}`,
+      apply: ({ state: st }) => {
+        st.board[from] = Object.assign({}, piece);
+        setVar(st, 's2arrow', owner, state.ply);
+        if (q.shield) { const r = Object.assign({}, q); delete r.shield; st.board[to] = r; note(st, `🏹 화살이 방패에 막혔어요! 방패가 깨졌어요.`); return { uncaptured: true }; }
+        st.board[to] = null;
+        note(st, `🏹 화살이 ${sqName(to)}의 ${josa(pieceName(q.t), '을', '를')} 맞혔어요!`);
+      } });
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-pawn-swap', name: '교대 근무', tier: 'silver', icon: '🔄', needs: ['p'],
+  desc: '내 폰이 상하좌우로 붙어 있는 내 기물(킹, 폰 제외)과 자리를 바꿀 수 있어요.',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || piece.t !== 'p') return moves;
+    for (const [dx, dy] of ORTHO) {
+      const x = X(from) + dx, y = Y(from) + dy;
+      if (!inB(x, y) || y === lastRankOf(owner) || y === homeRank(owner)) continue;
+      const to = S(x, y), q = state.board[to];
+      if (!q || q.c !== owner || royalOf(q) || q.t === 'p' || (PIECES[q.t] || {}).size === 2) continue;
+      moves.push({ from, to, kind: 'swap', label: '자리 바꾸기', apply: ({ state: st }) => { st.board[from] = Object.assign({}, q, { moved: true }); } });
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-vanguard', name: '선봉장', tier: 'silver', icon: '🚩', needs: ['p'],
+  desc: '내 폰이 처음으로 상대 진영(5번째 줄)에 들어서면, 그 폰 바로 뒤 빈칸에 폰 하나가 따라와요(한 번).',
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c !== owner || piece.t !== 'p' || isBounce(move) || isUsed(state, 's2van', owner)) return;
+    const q = state.board[move.to];
+    if (!q || q.t !== 'p' || q.c !== owner || advance(owner, move.to) < 4) return;
+    const back = move.to - 8 * forward(owner);
+    if (state.board[back] || isVoidSq(state, back)) return;
+    state.board[back] = { t: 'p', c: owner, moved: true };
+    markUsed(state, 's2van', owner);
+    note(state, `🚩 선봉장을 따라 ${sqName(back)}에 폰이 합류했어요!`);
+  },
+});
+defineS2b({
+  id: 's2-mole', name: '두더지', tier: 'silver', icon: '⛏', needs: ['p'],
+  desc: '한 번, 내 폰 하나가 땅굴을 파서 앞으로 최대 3칸까지 가로막힌 기물을 무시하고 빈칸으로 나아갈 수 있어요(잡기 불가, 마지막 줄 제외).',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || piece.t !== 'p' || isUsed(state, 's2mole', owner)) return moves;
+    for (let d = 2; d <= 3; d++) {
+      const y = Y(from) + forward(owner) * d;
+      if (y < 0 || y > 7 || y === lastRankOf(owner)) break;
+      const to = S(X(from), y);
+      if (state.board[to] || isVoidSq(state, to) || moves.some(m => m.to === to)) continue;
+      moves.push({ from, to, kind: 'tunnel', label: '땅굴', apply: ({ state: st }) => { markUsed(st, 's2mole', owner); note(st, `⛏ 두더지 폰이 ${sqName(to)}로 솟아올랐어요!`); } });
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-guard-dog', name: '경비견', tier: 'silver', icon: '🐕',
+  desc: '상대 폰은 내 킹 바로 옆(8칸)으로 들어올 수 없어요.',
+  legal({ state, moves, owner }) {
+    if (state.turn === owner) return moves;
+    const ks = royalSquares(state, owner);
+    if (!ks.length) return moves;
+    return moves.filter(m => { const mv = state.board[m.from]; return !(mv && mv.t === 'p' && ks.some(k => adjacent(k, m.to))); });
+  },
+});
+defineS2b({
+  id: 's2-recall', name: '귀환 주문서', tier: 'silver', icon: '📜',
+  desc: '한 번, 내 기물(킹과 폰 제외) 하나를 내 맨 뒷줄 빈칸 아무 데로나 순간이동시킬 수 있어요.',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || royalOf(piece) || piece.t === 'p' || (PIECES[piece.t] || {}).size === 2 || isUsed(state, 's2recall', owner)) return moves;
+    for (const to of homeSquares(owner)) {
+      if (to === from || state.board[to] || isVoidSq(state, to) || moves.some(m => m.to === to)) continue;
+      moves.push({ from, to, kind: 'recall', label: '귀환', apply: ({ state: st }) => { markUsed(st, 's2recall', owner); note(st, `📜 귀환! ${josa(pieceName(piece.t), '이', '가')} ${sqName(to)}로 돌아왔어요.`); } });
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-lucky-coin', name: '행운의 동전', tier: 'silver', icon: '🪙',
+  desc: '내가 상대 기물을 잡을 때마다 동전을 던져요. 앞면이면 두 번째 줄 빈칸에 폰이 생겨요. 최대 3번.',
+  afterMove({ state, piece, captured, owner }) {
+    if (piece.c !== owner || !captured) return;
+    const v = counter(state, 's2coin', owner, { n: 0 });
+    if (v.n >= 3) return;
+    if (stateRand(state, 'coin' + owner)() < 0.5) { note(state, '🪙 뒷면… 이번엔 꽝이에요.'); return; }
+    const sq = placeQuietly(state, { t: 'p', c: owner, moved: true }, secondRow(owner), owner);
+    if (sq < 0) return;
+    v.n += 1; setVar(state, 's2coin', owner, v);
+    note(state, `🪙 앞면! ${sqName(sq)}에 폰이 생겼어요. (${v.n}/3)`);
+  },
+});
+defineS2b({
+  id: 's2-horse-pawn', name: '기마 출격', tier: 'silver', icon: '🐴', needs: ['p'],
+  desc: '출발선에 있는 내 폰은 나이트처럼 앞쪽으로 뛸 수 있어요(앞으로 2칸 + 옆으로 1칸, 잡기 불가).',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || piece.t !== 'p' || Y(from) !== homeRank(owner) + forward(owner)) return moves;
+    addLeaps(state, from, owner, [[1, 2 * forward(owner)], [-1, 2 * forward(owner)]], moves, false);
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-hound', name: '사냥개 나이트', tier: 'silver', icon: '🐺', needs: ['n'],
+  desc: '내 나이트가 상대 폰을 잡으면, 곧바로 그 나이트로 한 번 더 움직일 수 있어요(이번엔 잡기 불가, 체크를 걸면 제외).',
+  afterMove({ state, move, piece, captured, owner }) {
+    if (piece.c !== owner) return;
+    const v = (state.vars.s2hound || {})[owner];
+    if (v && v.ply === state.ply) { setVar(state, 's2hound', owner, null); return; }
+    if (piece.t !== 'n' || !captured || captured.t !== 'p' || isBounce(move) || inCheck(state, other(owner))) return;
+    setVar(state, 's2hound', owner, { sq: move.to, ply: state.ply + 1 });
+    state.keepTurn = true;
+    note(state, '🐺 사냥개가 한 번 더 달려요!');
+  },
+  legal: ({ state, moves, owner }) => bonusLegal(state, moves, owner, 's2hound', false),
+});
+defineS2b({
+  id: 's2-royal-swap', name: '왕실 근위대', tier: 'silver', icon: '🗝',
+  desc: '한 번, 체크가 아닐 때 내 킹이 바로 옆(8칸)의 내 기물(폰 제외)과 자리를 바꿀 수 있어요.',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || piece.t !== 'k' || isUsed(state, 's2kswap', owner) || inCheck(state, owner)) return moves;
+    for (const [dx, dy] of KING8) {
+      const x = X(from) + dx, y = Y(from) + dy;
+      if (!inB(x, y)) continue;
+      const to = S(x, y), q = state.board[to];
+      if (!q || q.c !== owner || royalOf(q) || q.t === 'p' || (PIECES[q.t] || {}).size === 2) continue;
+      moves.push({ from, to, kind: 'kswap', label: '근위대 교대', apply: ({ state: st }) => { st.board[from] = Object.assign({}, q, { moved: true }); markUsed(st, 's2kswap', owner); note(st, `🗝 근위대 교대! 킹과 ${josa(pieceName(q.t), '이', '가')} 자리를 바꿨어요.`); } });
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-turtle', name: '거북 등껍질', tier: 'silver', icon: '🐢', needs: ['p'],
+  desc: '얻는 순간 내 킹에서 두 칸 안에 있는 내 폰 모두가 방패를 들어요.',
+  available: ({ state, owner }) => { const k = royalSquares(state, owner)[0]; return k != null && pawnsOf(state, owner).some(sq => Math.max(Math.abs(X(sq) - X(k)), Math.abs(Y(sq) - Y(k))) <= 2 && !state.board[sq].shield); },
+  onGain({ state, owner }) {
+    const k = royalSquares(state, owner)[0];
+    let n = 0;
+    if (k != null) for (const sq of pawnsOf(state, owner)) if (Math.max(Math.abs(X(sq) - X(k)), Math.abs(Y(sq) - Y(k))) <= 2 && giveShield(state, sq)) n++;
+    note(state, `🐢 거북 등껍질! 킹 곁의 폰 ${n}개가 방패를 들었어요.`);
+  },
+});
+defineS2b({
+  id: 's2-harvest', name: '수확의 낫', tier: 'silver', icon: '🌾', needs: ['p'],
+  desc: '내 폰으로 상대 폰을 잡을 때마다 두 번째 줄 빈칸에 폰이 새로 자라요. 최대 3번.',
+  afterMove({ state, move, piece, captured, owner }) {
+    if (piece.c !== owner || piece.t !== 'p' || !captured || captured.t !== 'p' || isBounce(move)) return;
+    const v = counter(state, 's2harv', owner, { n: 0 });
+    if (v.n >= 3) return;
+    const sq = placeQuietly(state, { t: 'p', c: owner, moved: true }, secondRow(owner), owner);
+    if (sq < 0) return;
+    v.n += 1; setVar(state, 's2harv', owner, v);
+    note(state, `🌾 수확! ${sqName(sq)}에 폰이 자랐어요. (${v.n}/3)`);
+  },
+});
+defineS2b({
+  id: 's2-blizzard', name: '눈보라', tier: 'silver', icon: '🌨',
+  desc: '내 차례 5번마다 눈보라가 불어 무작위 상대 폰 하나가 2차례 동안 얼어붙어요. 최대 4번.',
+  afterMove({ state, piece, owner }) {
+    if (piece.c !== owner) return;
+    const v = counter(state, 's2bliz', owner, { t: 0, n: 0 });
+    if (v.n >= 4) return;
+    v.t += 1;
+    if (v.t >= 5) {
+      const list = shuffledBy(state, 'bliz' + owner, pawnsOf(state, other(owner)).filter(sq => !state.board[sq].frozen));
+      if (list.length) { freezeAt(state, list[0], 2); v.t = 0; v.n += 1; note(state, `🌨 눈보라! ${sqName(list[0])}의 폰이 꽁꽁 얼었어요. (${v.n}/4)`); }
+    }
+    setVar(state, 's2bliz', owner, v);
+  },
+});
+
+/* ---------------------------------------------------------------------
+   시즌 2 확장 · 골드 (+15)
+   --------------------------------------------------------------------- */
+defineS2b({
+  id: 's2-gates', name: '차원문', tier: 'gold', icon: '🌀',
+  desc: '얻는 순간 내 쪽과 상대 쪽에 이어진 차원문 한 쌍이 생겨요. 내 기물이 한쪽 문에 멈추면 반대쪽 문으로 곧바로 건너가요(그 칸이 비어 있을 때).',
+  onGain({ state, owner }) {
+    const a = rowOf(owner, 2).find(sq => freeSq(state, sq) && X(sq) <= 3);
+    const b = rowOf(owner, 5).find(sq => freeSq(state, sq) && a != null && X(sq) !== X(a) && X(sq) >= 4);
+    if (a == null || b == null) { note(state, '🌀 차원문을 열 자리가 없어요.'); return; }
+    setTile(state, a, { kind: 'gate', owner, pair: b });
+    setTile(state, b, { kind: 'gate', owner, pair: a });
+    note(state, `🌀 ${sqName(a)}와 ${sqName(b)} 사이에 차원문이 열렸어요.`);
+  },
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c !== owner || isBounce(move)) return;
+    const t = tileAt(state, move.to);
+    if (!t || t.kind !== 'gate' || t.owner !== owner) return;
+    const dest = t.pair, q = state.board[move.to];
+    if (!q || q.c !== owner || state.board[dest] || isVoidSq(state, dest) || (q.t === 'p' && (Y(dest) === 0 || Y(dest) === 7))) return;
+    state.board[dest] = q; state.board[move.to] = null;
+    if (inCheck(state, owner)) { state.board[move.to] = q; state.board[dest] = null; return; }
+    note(state, `🌀 ${josa(pieceName(q.t), '이', '가')} 차원문을 건너 ${sqName(dest)}에 나타났어요!`);
+  },
+});
+defineS2b({
+  id: 's2-time-bomb', name: '시한폭탄', tier: 'gold', icon: '💣',
+  desc: '얻는 순간 상대 진영 빈칸에 시한폭탄을 설치해요. 내 차례 4번이 지나면 터져서 그 칸과 주변 8칸의 상대 기물(킹 제외)을 날려 버려요(방패는 깨지기만 해요).',
+  onGain({ state, owner }) {
+    const e = other(owner), k = royalSquares(state, e)[0];
+    const list = [...rowOf(owner, 5), ...rowOf(owner, 4)].filter(sq => freeSq(state, sq))
+      .sort((a, b) => (k == null ? 0 : Math.max(Math.abs(X(a) - X(k)), Math.abs(Y(a) - Y(k))) - Math.max(Math.abs(X(b) - X(k)), Math.abs(Y(b) - Y(k)))) || a - b);
+    const put = placeTiles(state, owner, 'bomb', list, 1, { n: 4 });
+    note(state, put.length ? `💣 ${sqName(put[0])}에 시한폭탄이 설치됐어요! (4)` : '💣 폭탄을 둘 자리가 없어요.');
+  },
+  afterMove({ state, piece, owner }) {
+    if (piece.c !== owner) return;
+    for (const [k, t] of Object.entries(state.vars.tiles || {})) {
+      if (!t || t.kind !== 'bomb' || t.owner !== owner) continue;
+      const sq = +k, n = (t.n || 1) - 1;
+      if (n > 0) { setTile(state, sq, Object.assign({}, t, { n })); note(state, `💣 째깍… ${n}`); continue; }
+      clearTile(state, sq);
+      let hit = 0;
+      for (const d of [[0, 0], ...KING8]) {
+        const x = X(sq) + d[0], y = Y(sq) + d[1];
+        if (!inB(x, y)) continue;
+        const q = state.board[S(x, y)];
+        if (q && q.c !== owner && !royalOf(q) && q.t !== 'x') { breakOrKill(state, S(x, y)); hit++; }
+      }
+      note(state, `💥 쾅! 시한폭탄이 터져 상대 기물 ${hit}개가 휘말렸어요.`);
+    }
+  },
+});
+defineS2b({
+  id: 's2-reflect', name: '반사의 거울', tier: 'gold', icon: '🔮',
+  desc: '상대가 처음으로 내 기물(킹 제외)을 잡으면 거울이 공격을 되받아쳐요. 잡힌 내 기물은 되살아나고, 잡으러 온 기물(킹 제외)이 대신 사라져요(한 번).',
+  afterMove({ state, move, piece, captured, owner }) {
+    if (piece.c === owner || !captured || captured.c !== owner || royalOf(captured) || isUsed(state, 's2mirror', owner) || isBounce(move) || move.drop) return;
+    const at = state.board[move.to];
+    if (!at || at.c === owner || royalOf(at) || at.t === 'x') return;
+    const capSq = move.capture != null ? move.capture : move.to, saved = state.board.slice();
+    state.board[move.to] = null;
+    state.board[capSq] = captured;
+    if (inCheck(state, other(owner))) { state.board = saved; return; }
+    markUsed(state, 's2mirror', owner);
+    note(state, `🔮 반사! ${josa(pieceName(captured.t), '이', '가')} 되살아나고 ${josa(pieceName(at.t), '이', '가')} 깨졌어요.`);
+  },
+});
+defineS2b({
+  id: 's2-rook-vault', name: '도약 룩', tier: 'gold', icon: '🤸', needs: ['r'],
+  desc: '내 룩이 앞을 가로막은 내 기물 하나를 뛰어넘어 계속 미끄러질 수 있어요(그 너머의 상대 기물도 잡을 수 있어요).',
+  moves({ state, from, piece, moves, owner }) {
+    if (piece.c !== owner || piece.t !== 'r') return moves;
+    for (const [dx, dy] of ORTHO) {
+      let x = X(from) + dx, y = Y(from) + dy, jumped = false;
+      while (inB(x, y)) {
+        const t = S(x, y), q = state.board[t];
+        if (!jumped) { if (q) { if (q.c === owner) jumped = true; else break; } }
+        else if (!q) moves.push({ from, to: t });
+        else { if (q.c !== owner) moves.push({ from, to: t, capture: t }); break; }
+        x += dx; y += dy;
+      }
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-gravity', name: '중력 역전', tier: 'gold', icon: '🧲',
+  desc: '얻는 순간 상대 기물(킹 제외)이 모두 자기 진영 쪽으로 한 칸씩 끌려가요(뒤가 비어 있을 때).',
+  onGain({ state, owner }) {
+    const e = other(owner);
+    const list = piecesOf(state, e, q => !royalOf(q) && (PIECES[q.t] || {}).size !== 2).sort((a, b) => advance(e, a) - advance(e, b) || a - b);
+    const n = tryEach(state, list, sq => {
+      const to = sq - 8 * forward(e), q = state.board[sq];
+      if (to < 0 || to > 63 || state.board[to] || isVoidSq(state, to) || (q.t === 'p' && Y(to) === homeRank(e))) return false;
+      state.board[to] = q; state.board[sq] = null;
+    });
+    note(state, `🧲 중력 역전! 상대 기물 ${n}개가 뒤로 끌려갔어요.`);
+  },
+});
+defineS2b({
+  id: 's2-hydra', name: '히드라', tier: 'gold', icon: '🐍', needs: ['n'],
+  desc: '내 나이트가 잡힐 때마다 두 번째 줄 빈칸에 폰 2개가 새로 돋아나요. 최대 2번.',
+  afterMove({ state, piece, captured, owner }) {
+    if (piece.c === owner || !captured || captured.c !== owner || captured.t !== 'n') return;
+    const v = counter(state, 's2hydra', owner, { n: 0 });
+    if (v.n >= 2) return;
+    let k = 0;
+    for (let i = 0; i < 2; i++) if (placeQuietly(state, { t: 'p', c: owner, moved: true }, secondRow(owner), owner) >= 0) k++;
+    if (!k) return;
+    v.n += 1; setVar(state, 's2hydra', owner, v);
+    note(state, `🐍 히드라! 머리 하나를 잃고 폰 ${k}개가 돋아났어요. (${v.n}/2)`);
+  },
+});
+defineS2b({
+  id: 's2-checkers', name: '체커 폰', tier: 'gold', icon: '🔘', needs: ['p'],
+  desc: '내 폰이 앞쪽 대각선의 상대 기물(킹 제외)을 체커처럼 뛰어넘어 잡을 수 있어요. 그 너머 칸이 비어 있어야 하고, 마지막 줄로는 못 가요.',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || piece.t !== 'p') return moves;
+    const f = forward(owner);
+    for (const dx of [-1, 1]) {
+      const mx = X(from) + dx, my = Y(from) + f, lx = mx + dx, ly = my + f;
+      if (!inB(lx, ly) || ly === lastRankOf(owner)) continue;
+      const mid = S(mx, my), land = S(lx, ly), q = state.board[mid];
+      if (!q || q.c === owner || royalOf(q) || q.t === 'x' || state.board[land] || isVoidSq(state, land)) continue;
+      moves.push({ from, to: land, capture: mid, kind: 'hop', label: '뛰어 잡기' });
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-swap-spell', name: '위치 교환술', tier: 'gold', icon: '🎭', needs: ['n'],
+  desc: '한 번, 내 나이트가 나이트 걸음 거리의 상대 기물(킹과 퀸 제외)과 자리를 맞바꿀 수 있어요.',
+  moves({ state, from, piece, moves, owner, attacksOnly }) {
+    if (attacksOnly || piece.c !== owner || piece.t !== 'n' || isUsed(state, 's2swap', owner)) return moves;
+    for (const [dx, dy] of KNIGHT) {
+      const x = X(from) + dx, y = Y(from) + dy;
+      if (!inB(x, y)) continue;
+      const to = S(x, y), q = state.board[to];
+      if (!q || q.c === owner || royalOf(q) || q.t === 'q' || q.t === 'x' || (q.t === 'p' && (Y(from) === 0 || Y(from) === 7))) continue;
+      moves.push({ from, to, kind: 'swap', label: '교환', apply: ({ state: st }) => { st.board[from] = Object.assign({}, q, { moved: true }); markUsed(st, 's2swap', owner); note(st, `🎭 위치 교환! 나이트와 상대 ${josa(pieceName(q.t), '이', '가')} 자리를 맞바꿨어요.`); return { uncaptured: true }; } });
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-chain-bolt', name: '연쇄 번개', tier: 'gold', icon: '🌩', needs: ['b'],
+  desc: '내 비숍이 상대 기물을 잡으면, 같은 방향으로 계속 뻗어 나간 번개가 처음 만나는 상대 기물(킹과 퀸 제외)도 부숴요(방패는 깨지기만 해요).',
+  afterMove({ state, move, piece, captured, owner }) {
+    if (piece.c !== owner || piece.t !== 'b' || !captured || isBounce(move) || move.from < 0) return;
+    const dx = Math.sign(X(move.to) - X(move.from)), dy = Math.sign(Y(move.to) - Y(move.from));
+    if (!dx || !dy) return;
+    let x = X(move.to) + dx, y = Y(move.to) + dy;
+    while (inB(x, y)) {
+      const t = S(x, y), q = state.board[t];
+      if (q) {
+        if (q.c !== owner && !royalOf(q) && q.t !== 'q' && q.t !== 'x') { const r = breakOrKill(state, t); note(state, `🌩 연쇄 번개가 ${sqName(t)}의 ${pieceName(q.t)}${r === 'shield' ? ' 방패를 깼어요!' : '까지 부쉈어요!'}`); }
+        break;
+      }
+      x += dx; y += dy;
+    }
+  },
+});
+defineS2b({
+  id: 's2-double-agent', name: '이중 첩자', tier: 'gold', icon: '🕵', when: '상대 폰이 있을 때',
+  desc: '얻는 순간 가장 많이 전진한 상대 폰 하나가 내 편으로 돌아서요.',
+  available: ({ state, owner }) => pawnsOf(state, other(owner)).length > 0,
+  onGain({ state, owner }) {
+    const e = other(owner);
+    for (const sq of pawnsOf(state, e).sort((a, b) => advance(e, b) - advance(e, a) || a - b)) {
+      if (Y(sq) === lastRankOf(owner) || Y(sq) === homeRank(owner)) continue;
+      if (tryBoard(state, () => { state.board[sq] = { t: 'p', c: owner, moved: true }; })) { note(state, `🕵 이중 첩자! ${sqName(sq)}의 폰이 ${sideName(owner)} 편이 되었어요.`); return; }
+    }
+    note(state, '🕵 포섭할 폰이 없어요.');
+  },
+});
+defineS2b({
+  id: 's2-shockwave', name: '충격파', tier: 'gold', icon: '💨', needs: ['r'],
+  desc: '내 룩이 세 칸 이상 미끄러져 멈추면, 도착한 칸 주변 8칸의 상대 기물(킹 제외)을 한 칸씩 밀어내요(밀릴 칸이 비어 있을 때).',
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c !== owner || piece.t !== 'r' || isBounce(move) || move.from < 0 || move.castle) return;
+    if (Math.max(Math.abs(X(move.to) - X(move.from)), Math.abs(Y(move.to) - Y(move.from))) < 3) return;
+    const saved = state.board.slice();
+    let n = 0;
+    for (const [dx, dy] of KING8) {
+      const x = X(move.to) + dx, y = Y(move.to) + dy, x2 = x + dx, y2 = y + dy;
+      if (!inB(x, y) || !inB(x2, y2)) continue;
+      const a = S(x, y), b = S(x2, y2), q = state.board[a];
+      if (!q || q.c === owner || royalOf(q) || q.t === 'x' || state.board[b] || isVoidSq(state, b) || (q.t === 'p' && (y2 === 0 || y2 === 7))) continue;
+      state.board[b] = q; state.board[a] = null; n++;
+    }
+    if (inCheck(state, owner)) { state.board = saved; return; }
+    if (n) note(state, `💨 충격파! 상대 기물 ${n}개가 밀려났어요.`);
+  },
+});
+defineS2b({
+  id: 's2-eclipse', name: '일식', tier: 'gold', icon: '🌑',
+  desc: '얻는 순간 해가 가려져, 상대 차례 2번 동안 상대 비숍과 퀸이 대각선으로 움직이지 못해요.',
+  onGain({ state, owner }) { setVar(state, 's2eclipse', owner, { n: 2 }); note(state, '🌑 일식! 대각선이 어둠에 잠겼어요.'); },
+  afterMove({ state, piece, owner }) {
+    const v = (state.vars.s2eclipse || {})[owner];
+    if (!v || v.n <= 0 || piece.c === owner) return;
+    setVar(state, 's2eclipse', owner, { n: v.n - 1 });
+    if (v.n - 1 <= 0) note(state, '🌞 일식이 끝났어요.');
+  },
+  legal({ state, moves, owner }) {
+    const v = (state.vars.s2eclipse || {})[owner];
+    if (!v || v.n <= 0 || state.turn === owner) return moves;
+    return moves.filter(m => { const mv = state.board[m.from]; if (!mv || (mv.t !== 'b' && mv.t !== 'q')) return true; const dx = Math.abs(X(m.to) - X(m.from)), dy = Math.abs(Y(m.to) - Y(m.from)); return !(dx && dx === dy); });
+  },
+});
+defineS2b({
+  id: 's2-lancer', name: '창기병', tier: 'gold', icon: '🔱', needs: ['n'],
+  desc: '내 나이트가 상하좌우로 정확히 세 칸 떨어진 칸으로도 뛸 수 있어요(뛰어넘기, 잡기 가능).',
+  moves({ state, from, piece, moves, owner }) {
+    if (piece.c !== owner || piece.t !== 'n') return moves;
+    addLeaps(state, from, owner, [[0, 3], [0, -3], [3, 0], [-3, 0]], moves, true);
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-snares', name: '가시덫', tier: 'gold', icon: '🪤',
+  desc: '얻는 순간 판 가운데에 가시덫 4개를 깔아 둬요. 상대 기물이 덫에 멈추면 사라져요(퀸은 2차례 묶이고, 방패는 깨지기만 해요). 덫은 한 번 쓰면 없어져요.',
+  onGain({ state, owner }) {
+    const list = shuffledBy(state, 'snare' + owner, [...rowOf(owner, 3), ...rowOf(owner, 4)].filter(sq => freeSq(state, sq)));
+    const n = placeTiles(state, owner, 'snare', list, 4).length;
+    note(state, `🪤 가시덫 ${n}개를 설치했어요.`);
+  },
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c === owner || isBounce(move)) return;
+    const t = tileAt(state, move.to);
+    if (!t || t.kind !== 'snare' || t.owner !== owner) return;
+    const q = state.board[move.to];
+    if (!q || q.c === owner) return;
+    clearTile(state, move.to);
+    if (royalOf(q)) { note(state, '🪤 킹이 덫을 밟았지만 끄떡없어요.'); return; }
+    if (q.t === 'q') { freezeAt(state, move.to, 2); note(state, '🪤 퀸이 가시덫에 걸려 2차례 묶였어요!'); return; }
+    const saved = state.board.slice(), r = breakOrKill(state, move.to);
+    if (inCheck(state, other(owner))) { state.board = saved; freezeAt(state, move.to, 2); note(state, `🪤 ${josa(pieceName(q.t), '이', '가')} 덫에 걸려 2차례 묶였어요!`); return; }
+    note(state, r === 'shield' ? '🪤 가시덫이 방패를 찢었어요!' : `🪤 ${sqName(move.to)}의 ${josa(pieceName(q.t), '이', '가')} 가시덫에 걸려 쓰러졌어요!`);
+  },
+});
+defineS2b({
+  id: 's2-field-promo', name: '현장 특진', tier: 'gold', icon: '⭐', needs: ['p'],
+  desc: '내 폰이 처음으로 상대 진영 6번째 줄에 닿으면 그 자리에서 룩으로 특진해요(한 번).',
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c !== owner || piece.t !== 'p' || isBounce(move) || move.promo || isUsed(state, 's2promo', owner)) return;
+    const q = state.board[move.to];
+    if (!q || q.t !== 'p' || q.c !== owner || advance(owner, move.to) !== 5) return;
+    state.board[move.to] = Object.assign({}, q, { t: 'r' });
+    markUsed(state, 's2promo', owner);
+    note(state, `⭐ 현장 특진! ${sqName(move.to)}의 폰이 룩이 되었어요.`);
+  },
+});
+
+/* ---------------------------------------------------------------------
+   시즌 2 확장 · 프리즘 (+20)
+   --------------------------------------------------------------------- */
+const RING = [[-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0]];   // 시계 방향
+defineS2b({
+  id: 's2-cyclone', name: '회오리', tier: 'prism', icon: '🌬',
+  desc: '얻는 순간 상대 킹 주변 8칸에 회오리가 불어, 그 칸들의 기물이 킹을 중심으로 한 칸씩 빙글 돌아가요. 킹 곁을 지키던 진형이 흐트러져요.',
+  onGain({ state, owner }) {
+    const k = royalSquares(state, other(owner))[0];
+    if (k == null) return;
+    const ring = RING.map(([dx, dy]) => [X(k) + dx, Y(k) + dy]).filter(([x, y]) => inB(x, y)).map(([x, y]) => S(x, y));
+    if (ring.some(sq => isVoidSq(state, sq))) { note(state, '🌬 회오리가 블랙홀에 막혔어요.'); return; }
+    for (const dir of [1, -1]) {
+      const pcs = ring.map(sq => state.board[sq]);
+      const ok = tryBoard(state, () => {
+        ring.forEach((sq, i) => { state.board[sq] = pcs[(i - dir + ring.length) % ring.length]; });
+        if (ring.some(sq => { const q = state.board[sq]; return q && q.t === 'p' && (Y(sq) === 0 || Y(sq) === 7); })) return false;
+      });
+      if (ok) { note(state, '🌬 회오리! 상대 킹 주변이 빙글 돌았어요.'); return; }
+    }
+    note(state, '🌬 회오리가 잦아들었어요.');
+  },
+});
+defineS2b({
+  id: 's2-dragon', name: '용 소환', tier: 'prism', icon: '🐉', when: '내 진영에 빈칸이 있을 때',
+  desc: '얻는 순간 내 맨 뒷줄(없으면 두 번째 줄) 빈칸에 드래곤이 내려앉아요. 드래곤은 8방향으로 최대 3칸 미끄러지고, 나이트처럼 뛸 수도 있어요.',
+  onGain({ state, owner }) {
+    const sq = placeSafely(state, { t: 'y', c: owner, moved: true }, [...homeSquares(owner), ...secondRow(owner), ...rowOf(owner, 2)]);
+    note(state, sq >= 0 ? `🐉 드래곤이 ${sqName(sq)}에 내려앉았어요!` : '🐉 드래곤이 내려앉을 자리가 없어요.');
+  },
+});
+defineS2b({
+  id: 's2-demote', name: '강등 칙령', tier: 'prism', icon: '📉', when: '상대 퀸이 있을 때',
+  desc: '얻는 순간 상대 퀸 하나가 폰으로 강등돼요(맨 앞·맨 뒷줄에 있으면 나이트로).',
+  available: ({ state, owner }) => piecesOf(state, other(owner), q => q.t === 'q').length > 0,
+  onGain({ state, owner }) {
+    for (const sq of piecesOf(state, other(owner), q => q.t === 'q')) {
+      const q = state.board[sq], t = Y(sq) === 0 || Y(sq) === 7 ? 'n' : 'p';
+      if (tryBoard(state, () => { state.board[sq] = { t, c: q.c, moved: true }; })) { note(state, `📉 강등 칙령! ${sqName(sq)}의 퀸이 ${t === 'p' ? '폰이' : '나이트가'} 되었어요.`); return; }
+    }
+    note(state, '📉 칙령이 먹히지 않았어요.');
+  },
+});
+defineS2b({
+  id: 's2-wheel', name: '운명의 수레바퀴', tier: 'prism', icon: '🎡',
+  desc: '얻는 순간 수레바퀴가 돌아 넷 중 하나가 일어나요: 퀸 소환 / 내 기물 3개에 방패 / 상대 폰 3개 소멸 / 방패 나이트 2개 소환.',
+  onGain({ state, owner }) {
+    const r = Math.floor(stateRand(state, 'wheel' + owner)() * 4), sqs = [...homeSquares(owner), ...secondRow(owner)];
+    if (r === 0) { const sq = placeSafely(state, { t: 'q', c: owner, moved: true }, sqs); note(state, `🎡 대박! 퀸이 ${sq >= 0 ? sqName(sq) + '에 ' : ''}나타났어요.`); return; }
+    if (r === 1) { let n = 0; for (const sq of byValue(state, piecesOf(state, owner, q => shieldable(q) && !q.shield))) { if (n >= 3) break; if (giveShield(state, sq)) n++; } note(state, `🎡 방패 축복! 기물 ${n}개가 방패를 얻었어요.`); return; }
+    if (r === 2) { const n = tryEach(state, shuffledBy(state, 'wheelp' + owner, pawnsOf(state, other(owner))).slice(0, 3), sq => { state.board[sq] = null; }); note(state, `🎡 재앙의 칸! 상대 폰 ${n}개가 사라졌어요.`); return; }
+    let n = 0; for (let k = 0; k < 2; k++) if (placeSafely(state, { t: 'n', c: owner, moved: true, shield: true }, sqs) >= 0) n++;
+    note(state, `🎡 기사단의 칸! 방패 나이트 ${n}개가 왔어요.`);
+  },
+});
+defineS2b({
+  id: 's2-torus', name: '공간 왜곡', tier: 'prism', icon: '🍩',
+  desc: '판의 왼쪽 끝과 오른쪽 끝이 이어져요. 내 기물(폰 제외)이 a줄 너머로 나가면 h줄로, h줄 너머로 나가면 a줄로 넘어와 계속 움직이고 잡을 수 있어요.',
+  moves({ state, from, piece, moves, owner }) {
+    if (piece.c !== owner) return moves;
+    const def = PIECES[piece.t] || {};
+    if (def.pawn || def.size === 2) return moves;
+    const x0 = X(from), y0 = Y(from);
+    const add = t => { const q = state.board[t]; if (!q) { moves.push({ from, to: t }); return true; } if (q.c !== owner) moves.push({ from, to: t, capture: t }); return false; };
+    for (const [dx, dy] of def.slide || []) {
+      if (!dx) continue;
+      let x = x0, y = y0, wrapped = false;
+      for (let k = 0; k < 7; k++) {
+        x += dx; y += dy;
+        if (y < 0 || y > 7) break;
+        if (x < 0 || x > 7) { x = (x + 8) % 8; wrapped = true; }
+        const t = S(x, y);
+        if (t === from) break;
+        if (!wrapped) { if (state.board[t]) break; continue; }
+        if (!add(t)) break;
+      }
+    }
+    for (const [dx, dy] of def.leap || []) {
+      const x = x0 + dx, y = y0 + dy;
+      if (y < 0 || y > 7 || (x >= 0 && x <= 7)) continue;
+      add(S((x + 8) % 8, y));
+    }
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-ice-age', name: '빙하기', tier: 'prism', icon: '🧊',
+  desc: '얻는 순간 빙하기가 찾아와 킹을 뺀 상대 기물 절반(무작위)이 2차례 동안 얼어붙어요.',
+  onGain({ state, owner }) {
+    const e = other(owner), saved = state.board.slice();
+    const list = shuffledBy(state, 'ice' + owner, piecesOf(state, e, q => !royalOf(q) && q.t !== 'x'));
+    const half = list.slice(0, Math.ceil(list.length / 2));
+    for (const sq of half) freezeAt(state, sq, 2);
+    note(state, keepMovable(state, e, saved) ? `🧊 빙하기! 상대 기물 ${half.length}개가 얼어붙었어요.` : '🧊 지금은 빙하기가 올 수 없어요.');
+  },
+});
+defineS2b({
+  id: 's2-ascension', name: '승천의 사다리', tier: 'prism', icon: '🪜', needs: ['p'],
+  desc: '내 폰이 상대 진영 7번째 줄에 닿는 순간 곧바로 퀸이 돼요(한 줄 일찍 승급).',
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c !== owner || piece.t !== 'p' || isBounce(move) || move.promo) return;
+    const q = state.board[move.to];
+    if (!q || q.t !== 'p' || q.c !== owner || advance(owner, move.to) !== 6) return;
+    state.board[move.to] = Object.assign({}, q, { t: 'q' });
+    note(state, `🪜 승천! ${sqName(move.to)}의 폰이 퀸이 되었어요.`);
+  },
+});
+const pocketOf = (state, owner) => ((state.vars.s2pocket || {})[owner] || []);
+defineS2b({
+  id: 's2-black-market', name: '암시장', tier: 'prism', icon: '🛒',
+  desc: '얻은 뒤 내가 잡은 상대 기물은 내 주머니에 들어가요. 내 차례에 수 대신 주머니의 기물을 내 진영(내 쪽 네 줄) 빈칸에 내 편으로 내려놓을 수 있어요.',
+  howTo: '암시장: 내 차례에 이름 옆에 나타나는 기물 버튼을 누르고, 놓을 빈칸을 고르세요.',
+  afterMove({ state, piece, captured, owner }) {
+    if (piece.c !== owner || !captured || royalOf(captured) || !PIECES[captured.t] || PIECES[captured.t].size === 2 || captured.t === 'e' || captured.t === 's') return;
+    setVar(state, 's2pocket', owner, [...pocketOf(state, owner), captured.t]);
+    note(state, `🛒 ${josa(pieceName(captured.t), '이', '가')} 암시장 주머니에 들어갔어요.`);
+  },
+  legal({ state, moves, owner }) {
+    if (state.turn !== owner) return moves;
+    const types = [...new Set(pocketOf(state, owner))];
+    if (!types.length) return moves;
+    const extra = [];
+    for (const t of types) for (let to = 0; to < 64; to++) {
+      if (state.board[to] || isVoidSq(state, to) || advance(owner, to) > 3 || (t === 'p' && (Y(to) === 0 || Y(to) === 7))) continue;
+      const m = { from: -1, to, drop: { t, c: owner, moved: true }, kind: 'pocket-' + t, mark: 'drop', dropLabel: '암시장', san: `${PIECES[t].letter || 'P'}@${sqName(to)}`,
+        apply: ({ state: st }) => { const p = pocketOf(st, owner).slice(); p.splice(p.indexOf(t), 1); setVar(st, 's2pocket', owner, p); } };
+      if (!inCheck(applyMove(state, m), owner)) extra.push(m);
+    }
+    return moves.concat(extra);
+  },
+});
+defineS2b({
+  id: 's2-sanctum', name: '성역', tier: 'prism', icon: '⛩',
+  desc: '얻는 순간 내 진영 가운데 6칸이 성역이 돼요. 성역 위에 서 있는 내 기물은 상대가 잡을 수 없어요.',
+  onGain({ state, owner }) {
+    const list = [...rowOf(owner, 1).slice(0, 4), ...rowOf(owner, 2).slice(0, 4)];
+    const n = placeTiles(state, owner, 'sanctum', list, 6).length;
+    note(state, `⛩ 성역 ${n}칸이 빛나기 시작했어요.`);
+  },
+  legal({ state, moves, owner }) {
+    if (state.turn === owner) return moves;
+    return moves.filter(m => {
+      const cs = captureSq(state, m);
+      if (cs == null) return true;
+      const t = tileAt(state, cs), q = state.board[cs];
+      return !(t && t.kind === 'sanctum' && t.owner === owner && q && q.c === owner);
+    });
+  },
+});
+defineS2b({
+  id: 's2-phalanx', name: '팔랑크스', tier: 'prism', icon: '🏛', needs: ['p'],
+  desc: '내 폰이 한 칸 앞으로 걸어가면, 원래 줄에서 바로 양옆에 있던 내 폰도 함께 한 칸 전진해요(앞이 비어 있을 때, 마지막 줄 제외).',
+  afterMove({ state, move, piece, owner }) {
+    if (piece.c !== owner || piece.t !== 'p' || isBounce(move) || move.from < 0 || move.capture != null || move.kind || X(move.to) !== X(move.from) || Math.abs(Y(move.to) - Y(move.from)) !== 1) return;
+    let n = 0;
+    for (const dx of [-1, 1]) {
+      const x = X(move.from) + dx, y = Y(move.from);
+      if (!inB(x, y)) continue;
+      const sq = S(x, y), q = state.board[sq], to = S(x, y + forward(owner));
+      if (!q || q.c !== owner || q.t !== 'p' || state.board[to] || isVoidSq(state, to) || Y(to) === lastRankOf(owner)) continue;
+      state.board[to] = Object.assign({}, q, { moved: true }); state.board[sq] = null;
+      if (inCheck(state, owner)) { state.board[sq] = q; state.board[to] = null; continue; }
+      n++;
+    }
+    if (n) note(state, `🏛 팔랑크스! 폰 ${n}개가 함께 전진했어요.`);
+  },
+});
+defineS2b({
+  id: 's2-thunder-god', name: '뇌신', tier: 'prism', icon: '🔨',
+  desc: '내 차례 3번마다 하늘에서 벼락이 떨어져 무작위 상대 폰 하나를 부숴요(방패는 깨지기만 해요). 최대 4번.',
+  afterMove({ state, piece, owner }) {
+    if (piece.c !== owner) return;
+    const v = counter(state, 's2thor', owner, { t: 0, n: 0 });
+    if (v.n >= 4) return;
+    v.t += 1;
+    if (v.t >= 3) {
+      const list = shuffledBy(state, 'thor' + owner, pawnsOf(state, other(owner)));
+      if (list.length) { const r = breakOrKill(state, list[0]); v.t = 0; v.n += 1; note(state, `🔨 뇌신의 벼락! ${sqName(list[0])}의 폰${r === 'shield' ? ' 방패가 깨졌어요.' : '이 부서졌어요.'} (${v.n}/4)`); }
+    }
+    setVar(state, 's2thor', owner, v);
+  },
+});
+function rewindEntry(state, owner) {
+  const e = other(owner);
+  for (let i = state.history.length - 1; i >= 0; i--) {
+    const h = state.history[i];
+    if (!h || !h.piece || h.piece.c !== e) continue;
+    const m = h.move;
+    if (!m || m.drop || m.castle || m.kind || m.apply || m.from < 0 || m.bounced != null) return null;
+    const now = state.board[m.to], want = m.promo || h.piece.t;
+    if (!now || now.c !== e || now.t !== want || state.board[m.from]) return null;
+    const capSq = m.capture != null ? m.capture : m.to;
+    if (h.captured && capSq !== m.to && state.board[capSq]) return null;
+    return { h, m, capSq };
+  }
+  return null;
+}
+defineS2b({
+  id: 's2-rewind-time', name: '되감기', tier: 'prism', icon: '⏪', when: '상대의 마지막 수를 되돌릴 수 있을 때',
+  desc: '얻는 순간 상대가 마지막으로 둔 수를 되감아요. 움직인 기물은 원래 칸으로 돌아가고, 그 수로 잡힌 내 기물도 되살아나요.',
+  available: ({ state, owner }) => !!rewindEntry(state, owner),
+  onGain({ state, owner }) {
+    const r = rewindEntry(state, owner);
+    if (!r) { note(state, '⏪ 되감을 수가 없어요.'); return; }
+    const ok = tryBoard(state, () => {
+      state.board[r.m.from] = Object.assign({}, r.h.piece);
+      state.board[r.m.to] = null;
+      if (r.h.captured) state.board[r.capSq] = Object.assign({}, r.h.captured);
+    });
+    note(state, ok ? `⏪ 되감기! 상대의 ${sqName(r.m.from)}→${sqName(r.m.to)} 수가 없던 일이 되었어요.` : '⏪ 지금은 되감을 수 없어요.');
+  },
+});
+function mindTargets(state, owner) {
+  const e = other(owner), hits = {};
+  for (let i = 0; i < 64; i++) {
+    const q = state.board[i];
+    if (!q || q.c !== owner) continue;
+    for (const m of pieceMoves(state, i, true)) { const t = m.capture != null ? m.capture : m.to; const z = state.board[t]; if (z && z.c === e) hits[t] = (hits[t] || 0) + 1; }
+  }
+  return Object.keys(hits).map(Number).filter(sq => { const q = state.board[sq]; return !royalOf(q) && q.t !== 'q' && q.t !== 'x' && !(q.t === 'p' && (Y(sq) === lastRankOf(owner) || Y(sq) === homeRank(owner))); })
+    .sort((a, b) => hits[b] - hits[a] || pVal(state.board[b].t) - pVal(state.board[a].t) || a - b);
+}
+defineS2b({
+  id: 's2-mind-control', name: '세뇌', tier: 'prism', icon: '🧠', when: '내가 노리는 상대 기물이 있을 때',
+  desc: '얻는 순간 내 기물이 가장 많이 노리고 있는 상대 기물(킹과 퀸 제외) 하나가 세뇌되어 내 편이 돼요.',
+  available: ({ state, owner }) => mindTargets(state, owner).length > 0,
+  onGain({ state, owner }) {
+    for (const sq of mindTargets(state, owner)) {
+      const q = state.board[sq];
+      if (tryBoard(state, () => { state.board[sq] = Object.assign({}, q, { c: owner, moved: true }); })) { note(state, `🧠 세뇌! ${sqName(sq)}의 ${josa(pieceName(q.t), '이', '가')} ${sideName(owner)} 편이 되었어요.`); return; }
+    }
+    note(state, '🧠 세뇌에 실패했어요.');
+  },
+});
+defineS2b({
+  id: 's2-earthquake', name: '지진', tier: 'prism', icon: '🏚',
+  desc: '얻는 순간 땅이 흔들려 상대의 폰이 아닌 기물(킹 제외)이 모두 무작위 방향으로 한 칸씩 밀려나요.',
+  onGain({ state, owner }) {
+    const e = other(owner);
+    const list = shuffledBy(state, 'quake' + owner, piecesOf(state, e, q => !royalOf(q) && q.t !== 'p' && (PIECES[q.t] || {}).size !== 2));
+    const rand = stateRand(state, 'quakedir' + owner);
+    const n = tryEach(state, list, sq => {
+      const dirs = KING8.slice(); for (let i = dirs.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [dirs[i], dirs[j]] = [dirs[j], dirs[i]]; }
+      for (const [dx, dy] of dirs) {
+        const x = X(sq) + dx, y = Y(sq) + dy;
+        if (!inB(x, y)) continue;
+        const to = S(x, y);
+        if (state.board[to] || isVoidSq(state, to)) continue;
+        state.board[to] = state.board[sq]; state.board[sq] = null;
+        return;
+      }
+      return false;
+    });
+    note(state, `🏚 지진! 상대 기물 ${n}개가 흔들려 밀려났어요.`);
+  },
+});
+defineS2b({
+  id: 's2-sunrise', name: '일출', tier: 'prism', icon: '🌅',
+  desc: '내 차례 3번마다 아침 햇살이 무작위 내 기물(킹 제외) 하나에 방패를 씌워 줘요. 최대 5번.',
+  afterMove({ state, piece, owner }) {
+    if (piece.c !== owner) return;
+    const v = counter(state, 's2sun', owner, { t: 0, n: 0 });
+    if (v.n >= 5) return;
+    v.t += 1;
+    if (v.t >= 3) {
+      const list = shuffledBy(state, 'sun' + owner, piecesOf(state, owner, q => shieldable(q) && !q.shield));
+      if (list.length) { giveShield(state, list[0]); v.t = 0; v.n += 1; note(state, `🌅 일출! ${sqName(list[0])}의 ${josa(pieceName(state.board[list[0]].t), '이', '가')} 방패를 얻었어요. (${v.n}/5)`); }
+    }
+    setVar(state, 's2sun', owner, v);
+  },
+});
+defineS2b({
+  id: 's2-twin-blades', name: '쌍검 기사', tier: 'prism', icon: '🤺', needs: ['n'],
+  desc: '내 나이트가 상대 기물을 잡았을 때 그 나이트가 또 잡을 수 있는 상대 기물이 있으면, 곧바로 한 번 더 잡을 수 있어요(체크를 걸면 제외).',
+  afterMove({ state, move, piece, captured, owner }) {
+    if (piece.c !== owner) return;
+    const v = (state.vars.s2twin || {})[owner];
+    if (v && v.ply === state.ply) { setVar(state, 's2twin', owner, null); return; }
+    if (piece.t !== 'n' || !captured || isBounce(move) || move.from < 0 || inCheck(state, other(owner))) return;
+    const n = state.board[move.to];
+    if (!n || n.t !== 'n' || n.c !== owner) return;
+    const can = pieceMoves(state, move.to).some(m => { const cs = captureSq(state, m); const q = cs != null && state.board[cs]; return q && q.c !== owner && !royalOf(q); });
+    if (!can) return;
+    setVar(state, 's2twin', owner, { sq: move.to, ply: state.ply + 1 });
+    state.keepTurn = true;
+    note(state, '🤺 쌍검! 나이트가 한 번 더 베어요.');
+  },
+  legal: ({ state, moves, owner }) => bonusLegal(state, moves, owner, 's2twin', true),
+});
+defineS2b({
+  id: 's2-archbishop', name: '대주교', tier: 'prism', icon: '⛪', needs: ['b'],
+  desc: '내 비숍이 나이트처럼 뛰어서 움직이고 잡을 수도 있어요.',
+  moves({ state, from, piece, moves, owner }) {
+    if (piece.c !== owner || piece.t !== 'b') return moves;
+    addLeaps(state, from, owner, KNIGHT, moves, true);
+    return moves;
+  },
+});
+defineS2b({
+  id: 's2-copycat', name: '따라쟁이', tier: 'prism', icon: '🦜', when: '상대가 이전 라운드에 얻은 증강이 있을 때',
+  desc: '얻는 순간 상대가 가장 최근 라운드에 얻은 증강(신화 제외)을 나도 똑같이 얻어요.',
+  available: ({ state, owner }) => !!copyTarget(state, owner),
+  onGain({ state, owner }) {
+    const id = copyTarget(state, owner);
+    if (!id) { note(state, '🦜 따라 할 증강이 없어요.'); return; }
+    state.augments[owner].push(id);
+    const a = AUGMENTS[id];
+    note(state, `🦜 따라쟁이가 「${a.name}」을(를) 흉내 냈어요!`);
+    if (a.onGain) a.onGain({ state, owner });
+  },
+});
+function copyTarget(state, owner) {
+  const e = other(owner), mine = state.augments[owner] || [];
+  for (let i = (state.gains || []).length - 1; i >= 0; i--) {
+    const id = state.gains[i][e];
+    if (!id) continue;
+    const a = AUGMENTS[id];
+    if (!a || augSeason(a) !== 2 || tierOf(a) === 'mythic' || id === 's2-copycat' || (!a.stackable && mine.includes(id))) return null;
+    if (a.available && !a.available({ state, owner })) return null;
+    if (!hasPieceFor(state, owner, id)) return null;
+    return id;
+  }
+  return null;
+}
+defineS2b({
+  id: 's2-iron-keep', name: '철옹성', tier: 'prism', icon: '🏰', when: '내 킹 옆에 빈칸이 있을 때',
+  desc: '얻는 순간 내 킹 바로 옆 빈칸에 방패를 든 폰이 최대 4개 생겨 킹을 감싸요.',
+  available: ({ state, owner }) => { const k = royalSquares(state, owner)[0]; return k != null && KING8.some(([dx, dy]) => inB(X(k) + dx, Y(k) + dy) && !state.board[S(X(k) + dx, Y(k) + dy)]); },
+  onGain({ state, owner }) {
+    const k = royalSquares(state, owner)[0];
+    if (k == null) return;
+    const sqs = KING8.map(([dx, dy]) => [X(k) + dx, Y(k) + dy]).filter(([x, y]) => inB(x, y) && y !== 0 && y !== 7).map(([x, y]) => S(x, y))
+      .sort((a, b) => advance(owner, b) - advance(owner, a) || a - b);
+    let n = 0;
+    for (let i = 0; i < 4; i++) if (placeSafely(state, { t: 'p', c: owner, moved: true, shield: true }, sqs) >= 0) n++;
+    note(state, `🏰 철옹성! 방패 폰 ${n}개가 킹을 감쌌어요.`);
+  },
+});
+defineS2b({
+  id: 's2-ricochet', name: '도탄 룩', tier: 'prism', icon: '🎱', needs: ['r'],
+  desc: '내 룩이 판 끝까지 막힘없이 미끄러지면, 벽에 부딪혀 직각으로 꺾여서 계속 미끄러지고 잡을 수 있어요.',
+  moves({ state, from, piece, moves, owner }) {
+    if (piece.c !== owner || piece.t !== 'r') return moves;
+    for (const [dx, dy] of ORTHO) {
+      let x = X(from), y = Y(from), clear = true, moved = false;
+      while (inB(x + dx, y + dy)) { x += dx; y += dy; moved = true; if (state.board[S(x, y)]) { clear = false; break; } }
+      if (!clear || !moved) continue;
+      for (const [ex, ey] of (dx !== 0 ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]])) {
+        let bx = x + ex, by = y + ey;
+        while (inB(bx, by)) {
+          const t = S(bx, by), q = state.board[t];
+          if (t === from) break;
+          if (!q) moves.push({ from, to: t }); else { if (q.c !== owner) moves.push({ from, to: t, capture: t }); break; }
+          bx += ex; by += ey;
+        }
+      }
+    }
+    return moves;
+  },
+});
+
+/* ---------------------------------------------------------------------
+   시즌 2 확장 · 신화 (+7)
+   --------------------------------------------------------------------- */
+defineS2b({
+  id: 's2-ragnarok', name: '라그나로크', tier: 'mythic', icon: '⚰️', when: '판 가운데에 상대 기물이 있을 때',
+  desc: '얻는 순간 신들의 황혼이 판 가운데 네 줄(3~6번째 줄)을 휩쓸어, 그곳의 상대 기물(킹 제외)이 모두 사라져요.',
+  available: ({ state, owner }) => piecesOf(state, other(owner), (q, i) => !royalOf(q) && Y(i) >= 2 && Y(i) <= 5).length > 0,
+  onGain({ state, owner }) {
+    const n = tryEach(state, piecesOf(state, other(owner), (q, i) => !royalOf(q) && q.t !== 'x' && Y(i) >= 2 && Y(i) <= 5), sq => { state.board[sq] = null; });
+    note(state, `⚰️ 라그나로크! 상대 기물 ${n}개가 황혼 속으로 사라졌어요.`);
+  },
+});
+defineS2b({
+  id: 's2-dragon-lord', name: '용의 군주', tier: 'mythic', icon: '🐲',
+  desc: '얻는 순간 방패를 두른 드래곤 2마리가 내 진영에 내려앉아요.',
+  onGain({ state, owner }) {
+    let n = 0;
+    for (let k = 0; k < 2; k++) if (placeSafely(state, { t: 'y', c: owner, moved: true, shield: true }, [...homeSquares(owner), ...secondRow(owner), ...rowOf(owner, 2)]) >= 0) n++;
+    note(state, `🐲 용의 군주! 드래곤 ${n}마리가 내려왔어요.`);
+  },
+});
+defineS2b({
+  id: 's2-midas', name: '미다스의 손', tier: 'mythic', icon: '🏆', needs: ['p'],
+  desc: '얻는 순간 내 폰이 모두 황금빛으로 변해 나이트와 비숍(번갈아)이 돼요.',
+  onGain({ state, owner }) {
+    let k = 0;
+    const n = tryEach(state, pawnsOf(state, owner).sort((a, b) => X(a) - X(b) || a - b), sq => { state.board[sq] = Object.assign({}, state.board[sq], { t: k++ % 2 ? 'b' : 'n', moved: true }); });
+    note(state, `🏆 미다스의 손! 폰 ${n}개가 황금 기사로 변했어요.`);
+  },
+});
+defineS2b({
+  id: 's2-paradox', name: '시간의 역설', tier: 'mythic', icon: '♾',
+  desc: '얻는 순간 시간이 뒤틀려 킹을 뺀 상대 기물이 모두 3차례 동안 얼어붙어요. 상대가 아무것도 못 하게 되면 폰은 풀려나요.',
+  onGain({ state, owner }) {
+    const e = other(owner), saved = state.board.slice();
+    state.board.forEach((q, i) => { if (q && q.c === e) freezeAt(state, i, 3); });
+    note(state, keepMovable(state, e, saved) ? '♾ 시간의 역설! 상대의 시간이 멈췄어요.' : '♾ 지금은 시간을 뒤틀 수 없어요.');
+  },
+});
+defineS2b({
+  id: 's2-revolution', name: '혁명', tier: 'mythic', icon: '✊', when: '상대 폰이 있을 때',
+  desc: '얻는 순간 상대의 폰이 모두 봉기해 내 편이 돼요.',
+  available: ({ state, owner }) => pawnsOf(state, other(owner)).length > 0,
+  onGain({ state, owner }) {
+    const n = tryEach(state, pawnsOf(state, other(owner)).filter(sq => Y(sq) !== lastRankOf(owner) && Y(sq) !== homeRank(owner)), sq => { state.board[sq] = { t: 'p', c: owner, moved: true }; });
+    note(state, `✊ 혁명! 상대 폰 ${n}개가 ${sideName(owner)} 편으로 돌아섰어요.`);
+  },
+});
+defineS2b({
+  id: 's2-world-tree', name: '세계수', tier: 'mythic', icon: '🌳',
+  desc: '내 차례가 끝날 때마다 두 번째 줄 빈칸에 방패를 든 폰이 자라나요. 최대 8개.',
+  afterMove({ state, piece, owner }) {
+    if (piece.c !== owner) return;
+    const v = counter(state, 's2tree', owner, { n: 0 });
+    if (v.n >= 8) return;
+    const sq = placeQuietly(state, { t: 'p', c: owner, moved: true, shield: true }, secondRow(owner), owner);
+    if (sq < 0) return;
+    v.n += 1; setVar(state, 's2tree', owner, v);
+    note(state, `🌳 세계수에서 ${sqName(sq)}에 방패 폰이 자랐어요. (${v.n}/8)`);
+  },
+});
+defineS2b({
+  id: 's2-singularity', name: '특이점', tier: 'mythic', icon: '🕳', when: '상대에게 킹 말고 기물이 있을 때',
+  desc: '얻는 순간 가장 값진 상대 기물 2개(킹 제외) 자리에 블랙홀이 열려 그 기물을 삼켜요. 블랙홀은 그 뒤로도 판에 남아 아무도 멈출 수 없어요.',
+  available: ({ state, owner }) => piecesOf(state, other(owner), q => !royalOf(q) && q.t !== 'x').length > 0,
+  onGain({ state, owner }) {
+    let n = 0;
+    for (const sq of byValue(state, piecesOf(state, other(owner), q => !royalOf(q) && q.t !== 'x'))) {
+      if (n >= 2) break;
+      const q = state.board[sq], tiles = state.vars.tiles;
+      state.board[sq] = null; setTile(state, sq, { kind: 'void' });
+      if (illegalNow(state)) { state.board[sq] = q; state.vars.tiles = tiles; continue; }
+      n++; note(state, `🕳 특이점! ${sqName(sq)}의 ${josa(pieceName(q.t), '이', '가')} 블랙홀에 빨려 들어갔어요.`);
+    }
+    if (!n) note(state, '🕳 블랙홀이 열리지 않았어요.');
+  },
+});
+
 
 /* =====================================================================
    기물 그림
@@ -7441,10 +8430,12 @@ function rankingHtml() {
 const AUG_ONCE = { assassin: 'assassin', 'carrier-pigeon': 'pigeon', clone: 'clone', 'emergency-exit': 'exit', 'fire-breath': 'breath', 'mind-control': 'mind',
   miracle: 'miracle', necromancy: 'necro', 'queen-legacy': 'legacy', 'rook-charge': 'charge', successor: 'successor', swap: 'swap', wrath: 'wrath' };
 const AUG_LEFT = { 'lightning-storm': ['bolt', 3, '벼락'], vampire: ['vamp', 4, '흡혈'], 'supply-train': ['train', 2, '보급'] };
-Object.assign(AUG_ONCE, { 's2-rewind': 's2rewind', 's2-counter': 's2counter', 's2-phoenix': 's2phoenix', 's2-reinforce': 's2reinf' });
+Object.assign(AUG_ONCE, { 's2-rewind': 's2rewind', 's2-counter': 's2counter', 's2-phoenix': 's2phoenix', 's2-reinforce': 's2reinf',
+  's2-vanguard': 's2van', 's2-mole': 's2mole', 's2-recall': 's2recall', 's2-royal-swap': 's2kswap', 's2-reflect': 's2mirror', 's2-swap-spell': 's2swap', 's2-field-promo': 's2promo' });
 /* 시즌 2: 횟수 제한 증강 [변수, 최대] (변수의 n이 쓴 횟수) */
 const AUG_COUNT = { 's2-war-cry': ['s2cry', 4], 's2-blacksmith': ['s2smith', 2], 's2-comeback': ['s2supply', 3], 's2-conscript': ['s2draft', 2], 's2-clockwork': ['s2clock', 2],
-  's2-loot': ['s2loot', 3], 's2-ant': ['s2ant', 6], 's2-conqueror': ['s2conq', 3] };
+  's2-loot': ['s2loot', 3], 's2-ant': ['s2ant', 6], 's2-conqueror': ['s2conq', 3],
+  's2-lucky-coin': ['s2coin', 3], 's2-harvest': ['s2harv', 3], 's2-blizzard': ['s2bliz', 4], 's2-hydra': ['s2hydra', 2], 's2-thunder-god': ['s2thor', 4], 's2-sunrise': ['s2sun', 5], 's2-world-tree': ['s2tree', 8] };
 function augStatus(s, id, owner) {
   if (!s || !owner) return null;
   if (AUG_ONCE[id]) return isUsed(s, AUG_ONCE[id], owner) ? { spent: true, text: '이미 사용했어요' } : { text: '아직 쓸 수 있어요 (한 번)' };
@@ -7459,11 +8450,20 @@ function augStatus(s, id, owner) {
     const [key, max] = AUG_COUNT[id], v = (s.vars[key] || {})[owner], used = (v && v.n) || 0;
     return used >= max ? { spent: true, text: `${max}번을 모두 썼어요` } : { text: `${max - used}번 더 발동할 수 있어요 (${used}/${max})` };
   }
-  if (id === 's2-blink') {
-    const last = (s.vars.s2blink || {})[owner];
+  const COOL = { 's2-blink': ['s2blink', 8], 's2-archer': ['s2arrow', 6] }[id];
+  if (COOL) {
+    const last = (s.vars[COOL[0]] || {})[owner];
     if (last == null) return { text: '지금 쓸 수 있어요' };
-    const wait = Math.max(0, Math.ceil((8 - (s.ply - last + (s.turn === owner ? 0 : 1))) / 2));
+    const wait = Math.max(0, Math.ceil((COOL[1] - (s.ply - last + (s.turn === owner ? 0 : 1))) / 2));
     return wait > 0 ? { cool: wait, text: `재충전 중: 앞으로 내 차례 ${wait}번 동안 쉬어요` } : { text: '지금 쓸 수 있어요' };
+  }
+  if (id === 's2-black-market') {
+    const p = pocketOf(s, owner);
+    return { text: p.length ? `주머니: ${p.map(t => pieceName(t)).join(', ')}` : '주머니가 비어 있어요' };
+  }
+  if (id === 's2-time-bomb') {
+    const b = Object.entries(s.vars.tiles || {}).find(([, t]) => t && t.kind === 'bomb' && t.owner === owner);
+    return b ? { text: `${sqName(+b[0])}의 폭탄: 내 차례 ${b[1].n}번 뒤 폭발` } : { spent: true, text: '폭탄이 터졌어요' };
   }
   if (id === 's2-altar') {
     const v = (s.vars.s2altar || {})[owner] || { n: 0 };
